@@ -8,15 +8,19 @@
 ![Scale](https://img.shields.io/badge/scale-%C3%975-334155?style=flat-square)
 ![Data](https://img.shields.io/badge/data-CERRA%20%7C%20NSRDB-2563EB?style=flat-square)
 
-**[Qualitative results](#qualitative-results) · [Data](#data) · [Quantitative results](#quantitative-results) · [Quick start](#quick-start) · [Repository layout](#repository-layout)**
+**[Qualitative results](#qualitative-results) · [Data](#data) · [Results](#results) · [Quick start](#quick-start) · [Repository layout](#repository-layout)**
 
 </div>
 
 ## Qualitative results
 
-![Full-test qualitative comparisons on CERRA and NSRDB](assets/qualitative_comparison.png)
+### CERRA
 
-*CERRA and NSRDB full-test comparison figures. The CERRA figure shows the selected full-test scene and profile; NSRDB shows the selected test scene and error maps.*
+![CERRA qualitative comparison of GT and model reconstructions](assets/cerra_qualitative.png)
+
+### NSRDB
+
+![NSRDB qualitative comparison of GT and model reconstructions](assets/nsrdb_qualitative.png)
 
 ## Data
 
@@ -33,55 +37,9 @@ The **Git repository includes 16 evenly spaced NumPy input patches per split** a
 
 Within the original Solar workspace, `python prepare_data.py --include-full` rebuilds the included input samples and copies the complete processed arrays into this directory. CERRA packing is recorded in `src/data_pipeline/07_pack_processed_npy.py`; NSRDB filtering and normalization are recorded in `src/data_pipeline_nsrdb4km/05_filter_split.py` in that workspace. The original preprocessing metadata is copied into `data/full/`.
 
-## Quantitative results
+## Results
 
-The tables and figures compare models on the **same test split within each dataset**. Original CSV summaries are copied under [`results/`](results/): the dataset's main table contains PSNR, SSIM, RMSE, MAE, patch mean RMSE, Edge-RMSE, Grad-MAE, and GMSD; a separate table contains HF-Error. These files are copied without changing their contents. RMSE-family and HF-Error values are in W/m²; PSNR is in dB; SSIM and GMSD are unitless. Lower errors and GMSD are better; higher PSNR and SSIM are better.
-
-### RMSE by dataset and irradiance range
-
-![CERRA RMSE improvement by irradiance range](assets/cerra_metric_comparison.png)
-
-![NSRDB RMSE improvement by irradiance range](assets/nsrdb_metric_comparison.png)
-
-Bars show RMSE improvement over bicubic interpolation for models across low, medium, and high variability groups. The CERRA and NSRDB groups use their original dataset-specific definitions.
-
-### Patch and edge errors
-
-![CERRA mean-patch and global RMSE comparison](assets/cerra_patch_rmse.png)
-
-![NSRDB global and edge RMSE comparison](assets/nsrdb_edge_rmse.png)
-
-For CERRA, the open marker is the mean of per-patch RMSE values and the filled marker is the global pixel RMSE. NSRDB plots global RMSE against Edge-RMSE, calculated over the dataset-wide top 10% of GT Sobel gradients.
-
-### CERRA · 3,651 test patches
-
-| Model | RMSE ↓ | PSNR ↑ | SSIM ↑ | MAE ↓ |
-| :-- | --: | --: | --: | --: |
-| EDSR | 18.6544 | 34.1498 | 0.9377 | 7.7845 |
-| RCAN | 18.1300 | 34.3975 | 0.9415 | 7.5478 |
-| SwinIR | 17.5037 | 34.7028 | 0.9450 | 7.2920 |
-| HAT | 17.4055 | 34.7517 | 0.9454 | 7.2878 |
-| ATD | 17.4124 | 34.7483 | 0.9457 | 7.2517 |
-| DRCT | 19.7118 | 33.6709 | 0.9309 | 8.1663 |
-| HiT-SIR | 17.5132 | 34.6981 | 0.9453 | 7.2917 |
-| PFT | 17.5530 | 34.6784 | 0.9451 | 7.3029 |
-| **FMB + ESCC (ours)** | **17.3276** | **34.7907** | **0.9462** | **7.2392** |
-
-### NSRDB · 10,000 test patches
-
-| Model | RMSE ↓ | PSNR ↑ | SSIM ↑ | MAE ↓ |
-| :-- | --: | --: | --: | --: |
-| EDSR | 37.2504 | 29.1569 | 0.8474 | 16.9568 |
-| RCAN | 37.1558 | 29.1790 | 0.8485 | 16.8595 |
-| SwinIR | 37.2694 | 29.1525 | 0.8476 | 16.9294 |
-| HAT | 37.1727 | 29.1751 | 0.8482 | 16.8864 |
-| ATD | 37.2105 | 29.1663 | 0.8479 | 16.8976 |
-| DRCT | 37.3681 | 29.1295 | 0.8465 | 17.0706 |
-| HiT-SIR | 37.1844 | 29.1723 | 0.8482 | 16.8790 |
-| PFT | 37.2382 | 29.1598 | 0.8478 | 16.8979 |
-| FMB + ESCC (ours) | 37.1337 | 29.1842 | 0.8485 | 16.8496 |
-
-RMSE is computed over all test pixels; patch mean RMSE averages per-patch RMSE; PSNR uses each dataset's fixed physical range; SSIM is averaged over test patches. The CSV includes the additional Sobel and high-frequency metrics from the original Solar experiment summaries. CERRA's no-FRR `abl_FE` run and NSRDB's no-FRR `Full` run represent the same FMB + ESCC model. The CERRA checkpoint was selected at iteration 75,000 and the NSRDB checkpoint at iteration 150,000.
+The original quantitative result tables are provided as CSV files under [`results/`](results/).
 
 ## Overview
 
@@ -142,7 +100,7 @@ checkpoints/          selected EMA weights and SHA256 checksums
 data/sample/           Git-tracked NumPy input examples
 results/               copied source CSV evaluation tables
 predictions/           local inference outputs (excluded from Git)
-assets/                qualitative and quantitative result figures
+assets/                CERRA and NSRDB qualitative comparison figures
 prepare_data.py       assemble samples and local full-data copies
 inference.py          load checkpoints and save predicted GHI arrays
 train.py              training entry point

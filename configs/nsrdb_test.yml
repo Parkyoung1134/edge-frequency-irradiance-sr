@@ -66,6 +66,12 @@ val:
       input_order: HWC
       data_range: 1.0
       better: higher
+    ssim_norm:
+      type: calculate_ssim_norm
+      crop_border: 0
+      input_order: HWC
+      data_range: 1.0
+      better: higher
     rmse_wm2:
       type: calculate_rmse_physical
       crop_border: 0

@@ -1,0 +1,16 @@
+addict
+future
+lmdb
+numpy
+opencv-python
+Pillow
+PyYAML
+requests
+scikit-image
+scipy
+tensorboard
+timm
+torch
+torchvision
+tqdm
+yapf

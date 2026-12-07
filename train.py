@@ -7,8 +7,6 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent
-PROJECT = ROOT.parent
-sys.path.insert(0, str(PROJECT / "basicsr_solar"))
 
 from model import FMBESCCNet  # noqa: E402,F401
 from basicsr.train import train_pipeline  # noqa: E402

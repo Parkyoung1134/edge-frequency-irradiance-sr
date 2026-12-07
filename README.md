@@ -28,42 +28,69 @@ The completed CERRA run was called `abl_FE`; the corresponding NSRDB run was cal
 
 ## Results
 
-The values below are global pixel errors over the **complete test sets**, recomputed from the archived float16 predictions and targets in W/m². They are also stored in [`results/metrics.json`](results/metrics.json).
+The tables compare models on the **same test split within each dataset**. RMSE and MAE are measured in W/m²; PSNR is in dB. The underlying values are saved in [`results/comparison.csv`](results/comparison.csv). Lower RMSE and MAE are better; higher PSNR and SSIM are better.
 
-| Dataset | Test patches | Selected EMA iteration | RMSE ↓ | MAE ↓ |
+### CERRA · 3,651 test patches
+
+| Model | RMSE ↓ | PSNR ↑ | SSIM ↑ | MAE ↓ |
 | :-- | --: | --: | --: | --: |
-| CERRA | 3,651 | 75,000 | **17.3276** | 7.2392 |
-| NSRDB | 10,000 | 150,000 | **37.1337** | 16.8496 |
+| EDSR | 18.6544 | 34.1498 | 0.9377 | 7.7845 |
+| RCAN | 18.1300 | 34.3975 | 0.9415 | 7.5478 |
+| SwinIR | 17.5037 | 34.7028 | 0.9450 | 7.2920 |
+| HAT | 17.4055 | 34.7517 | 0.9454 | 7.2878 |
+| ATD | 17.4124 | 34.7483 | 0.9457 | 7.2517 |
+| DRCT | 19.7118 | 33.6709 | 0.9309 | 8.1663 |
+| HiT-SIR | 17.5132 | 34.6981 | 0.9453 | 7.2917 |
+| PFT | 17.5530 | 34.6784 | 0.9451 | 7.3029 |
+| HiT-SIR + FMB | 17.3463 | 34.7813 | 0.9461 | 7.2429 |
+| **FMB + ESCC (ours)** | **17.3276** | **34.7907** | **0.9462** | **7.2392** |
 
-These are output metrics for the selected checkpoints, not per-patch validation scores. The NSRDB physical-metrics CSV from the original experiment records an RMSE of 37.1335431 W/m²; recomputation from the archived float16 arrays gives 37.1336925 W/m².
+### NSRDB · 10,000 test patches
+
+| Model | RMSE ↓ | PSNR ↑ | SSIM ↑ | MAE ↓ |
+| :-- | --: | --: | --: | --: |
+| EDSR | 37.2504 | 29.1569 | 0.8474 | 16.9568 |
+| RCAN | 37.1558 | 29.1790 | 0.8485 | 16.8595 |
+| SwinIR | 37.2694 | 29.1525 | 0.8476 | 16.9294 |
+| HAT | 37.1727 | 29.1751 | 0.8482 | 16.8864 |
+| ATD | 37.2105 | 29.1663 | 0.8479 | 16.8976 |
+| DRCT | 37.3681 | 29.1295 | 0.8465 | 17.0706 |
+| HiT-SIR | 37.1844 | 29.1723 | 0.8482 | 16.8790 |
+| PFT | 37.2382 | 29.1598 | 0.8478 | 16.8979 |
+| **HiT-SIR + FMB** | **37.1261** | **29.1860** | **0.8486** | **16.8442** |
+| FMB + ESCC (ours) | 37.1337 | 29.1842 | 0.8485 | 16.8496 |
+
+RMSE is computed over all test pixels; PSNR uses each dataset's fixed physical range; SSIM is averaged over test patches. The tables use the original Solar experiment summaries: `results_cerra/metrics/table_all.csv` and `results_nsrdb/metrics/table_main.csv`. Cross-dataset metric magnitudes reflect different data and ranges, so comparisons should be made within each table. The CERRA checkpoint was selected at iteration 75,000 and the NSRDB checkpoint at iteration 150,000.
 
 ## Quick start
 
 ### Requirements
 
-Python with PyTorch, timm, NumPy, OpenCV, and PyYAML is required. The training and evaluation code also imports the **custom `basicsr_solar` framework** from a sibling directory. That framework is part of the original Solar workspace and is **not included in this repository**. The expected layout is:
-
-```text
-workspace/
-├── basicsr_solar/
-└── edge-frequency-irradiance-sr/   ← this repository
-```
-
-Run these commands from the repository root after arranging that framework:
+This repository includes the [BasicSR](https://github.com/XPixelGroup/BasicSR)-based training framework and the extensions needed for the model, following the layout used by [PFT-SR](https://github.com/CVL-UESTC/PFT-SR). Use Python 3.10 or newer, install the dependencies, and run commands from the repository root:
 
 ```bash
-python evaluate.py cerra --sample --device cpu
-python evaluate.py nsrdb --sample --device cpu
+git clone https://github.com/Parkyoung1134/edge-frequency-irradiance-sr.git
+cd edge-frequency-irradiance-sr
+pip install -r requirements.txt
 ```
 
-The sample commands use the 16 test patches committed in [`data/sample/`](data/sample/). To evaluate the complete local test sets, place their packed NumPy arrays under `data/full/` and run:
+### Inference
+
+The included sample inputs can be used for a quick check:
 
 ```bash
-python evaluate.py cerra --device cuda
-python evaluate.py nsrdb --device cuda
+python inference.py cerra --sample --device cpu
+python inference.py nsrdb --sample --device cpu
 ```
 
-`--data-root PATH` selects another dataset root containing a `test/` split. `--save-predictions` writes new float16 predictions to `results/` without replacing the archived sample files.
+These commands write predicted GHI arrays to `results/`. To run inference on the complete local test inputs, place their packed NumPy arrays under `data/full/` and run:
+
+```bash
+python inference.py cerra --device cuda
+python inference.py nsrdb --device cuda
+```
+
+`--data-root PATH` selects another dataset root containing `test/lq.npy`. `--limit N` processes the first N patches and `--output PATH` chooses the output file. Inference does not calculate evaluation metrics; the published comparison values are recorded in `results/comparison.csv`.
 
 To train from scratch using the complete local train and validation splits:
 
@@ -93,18 +120,20 @@ Within the original Solar workspace, `python prepare_data.py --include-full` reb
 
 ```text
 model/                FMB, ESCC, and the combined network
+basicsr/              bundled BasicSR-based framework and required extensions
 configs/              CERRA and NSRDB training/test settings
 checkpoints/          selected EMA weights and SHA256 checksums
 data/sample/           Git-tracked NumPy input examples
-results/               full-test metrics and Git-tracked sample predictions
+results/               comparison table and Git-tracked sample predictions
 assets/                qualitative comparison shown above
 prepare_data.py       assemble samples and local full-data copies
-evaluate.py           load checkpoints and calculate RMSE / MAE
+inference.py          load checkpoints and save predicted GHI arrays
 train.py              training entry point
+requirements.txt      Python dependencies
 ```
 
-The evaluator checks checkpoint SHA256 values and loads `params_ema` with strict key matching. Its output protocol converts predictions and targets to float16 W/m² before calculating global errors. Full inference should use CUDA as in the original experiment; CPU sample runs check that the architecture and checkpoints load correctly.
+The inference script checks checkpoint SHA256 values and loads `params_ema` with strict key matching. It saves float16 predictions in W/m². Full inference should use CUDA as in the original experiment; CPU sample runs check that the architecture and checkpoints load correctly.
 
 ## Acknowledgments
 
-The backbone is [HiT-SIR / HiT-SR](https://github.com/XiangZ-0/HiT-SR). The surrounding training framework is based on [BasicSR](https://github.com/XPixelGroup/BasicSR). Their original implementations should be cited alongside this work where appropriate.
+The backbone is [HiT-SIR / HiT-SR](https://github.com/XiangZ-0/HiT-SR). The bundled training framework derives from [BasicSR](https://github.com/XPixelGroup/BasicSR); its upstream license files are retained under `basicsr/`. Their original implementations should be cited alongside this work where appropriate.

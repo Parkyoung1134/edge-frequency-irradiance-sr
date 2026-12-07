@@ -17,16 +17,12 @@ DATASETS = {
     "cerra": {
         "source": PROJECT / "data/processed/iberia_x5_raw_packed",
         "prediction": PROJECT / "results_cerra/predictions/abl_FE.npy",
-        "reference": PROJECT / "results_cerra/predictions/gt.npy",
         "scale_wm2": 951.2,
-        "run": "abl_FE",
     },
     "nsrdb": {
         "source": PROJECT / "data/processed/nsrdb4km_bicubic",
         "prediction": PROJECT / "results/nsrdb4km_lr1e4/sr_outputs/Full/sr_wm2.npy",
-        "reference": PROJECT / "results/nsrdb4km_lr1e4/sr_outputs/reference/hr_wm2.npy",
         "scale_wm2": 1069.00046,
-        "run": "Full",
     },
 }
 
@@ -55,30 +51,7 @@ def copy_full(source: Path, destination: Path) -> None:
         copy_file(path, target)
 
 
-def metrics(prediction: np.ndarray, reference: np.ndarray, indices=None) -> dict:
-    if prediction.shape != reference.shape:
-        raise ValueError("Prediction and reference shapes differ")
-    if indices is None:
-        indices = range(len(prediction))
-    squared = 0.0
-    absolute = 0.0
-    pixels = 0
-    for start in range(0, len(indices), 64):
-        batch_indices = indices[start:start + 64]
-        difference = np.asarray(prediction[batch_indices], dtype=np.float32) - np.asarray(
-            reference[batch_indices], dtype=np.float32
-        )
-        squared += np.square(difference).sum(dtype=np.float64)
-        absolute += np.abs(difference).sum(dtype=np.float64)
-        pixels += difference.size
-    return {
-        "patches": len(indices),
-        "rmse_wm2": float(np.sqrt(squared / pixels)),
-        "mae_wm2": float(absolute / pixels),
-    }
-
-
-def build_sample(name: str, spec: dict, count: int) -> tuple[dict, dict]:
+def build_sample(name: str, spec: dict, count: int) -> dict:
     source = spec["source"]
     sample_root = ROOT / "data/sample" / name
     splits = {}
@@ -101,18 +74,12 @@ def build_sample(name: str, spec: dict, count: int) -> tuple[dict, dict]:
             test_indices = indices
 
     prediction = np.load(spec["prediction"], mmap_mode="r")
-    reference = np.load(spec["reference"], mmap_mode="r")
     if len(prediction) != splits["test"]["source_patches"]:
         raise ValueError(f"{name} prediction does not match the test input length")
     results = ROOT / "results"
     results.mkdir(exist_ok=True)
     np.save(results / f"{name}_sample_sr_wm2.npy", np.asarray(prediction[test_indices]))
-    return splits, {
-        "source_run": spec["run"],
-        "prediction_units": "W/m2",
-        "full_test": metrics(prediction, reference),
-        "sample_test": metrics(prediction, reference, test_indices),
-    }
+    return splits
 
 
 def main() -> None:
@@ -125,22 +92,19 @@ def main() -> None:
         parser.error("--sample-count must be positive")
 
     sample_manifest = {"selection": "evenly spaced source indices", "datasets": {}}
-    result_manifest = {}
     for name, spec in DATASETS.items():
         if args.include_full:
             copy_full(spec["source"], ROOT / "data/full" / name)
             copy_file(spec["prediction"], ROOT / "results/full" / f"{name}_sr_wm2.npy")
-        splits, result = build_sample(name, spec, args.sample_count)
+        splits = build_sample(name, spec, args.sample_count)
         sample_manifest["datasets"][name] = {
             "source_dataset": str(spec["source"].relative_to(PROJECT)),
             "scale_wm2": spec["scale_wm2"],
             "splits": splits,
         }
-        result_manifest[name] = result
         print(f"prepared {name}: {splits}", flush=True)
 
     write_json(ROOT / "data/sample/manifest.json", sample_manifest)
-    write_json(ROOT / "results/metrics.json", result_manifest)
 
 
 if __name__ == "__main__":

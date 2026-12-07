@@ -1,1 +1,1 @@
-# edge-freauency-irradiance-sr
+# edge-frequency-irradiance-sr

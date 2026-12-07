@@ -14,9 +14,9 @@
 
 ## Qualitative results
 
-![Example reconstructions on CERRA and NSRDB](assets/qualitative_examples.png)
+![Full-test qualitative comparisons on CERRA and NSRDB](assets/qualitative_comparison.png)
 
-*Examples from the included test samples. Each row uses one shared color scale in W/m². CERRA source index 486 and NSRDB source index 5999 were selected for spatial variation; these examples are not the basis of the reported full-test metrics.*
+*CERRA and NSRDB full-test comparison figures. The CERRA figure shows the selected full-test scene and profile; NSRDB shows the selected test scene and error maps.*
 
 ## Data
 
@@ -35,7 +35,23 @@ Within the original Solar workspace, `python prepare_data.py --include-full` reb
 
 ## Quantitative results
 
-The tables compare models on the **same test split within each dataset**. RMSE, MAE, Edge-RMSE, Grad-MAE, and HF-Error are measured in W/m²; PSNR is in dB. SSIM and GMSD are unitless. The underlying eight metrics are saved in [`results/comparison.csv`](results/comparison.csv). Lower error values and GMSD are better; higher PSNR and SSIM are better.
+The tables and figures compare models on the **same test split within each dataset**. Original CSV summaries are copied under [`results/`](results/): the dataset's main table contains PSNR, SSIM, RMSE, MAE, patch mean RMSE, Edge-RMSE, Grad-MAE, and GMSD; a separate table contains HF-Error. These files are copied without changing their contents. RMSE-family and HF-Error values are in W/m²; PSNR is in dB; SSIM and GMSD are unitless. Lower errors and GMSD are better; higher PSNR and SSIM are better.
+
+### RMSE by dataset and irradiance range
+
+![CERRA RMSE improvement by irradiance range](assets/cerra_metric_comparison.png)
+
+![NSRDB RMSE improvement by irradiance range](assets/nsrdb_metric_comparison.png)
+
+Bars show RMSE improvement over bicubic interpolation for models across low, medium, and high variability groups. The CERRA and NSRDB groups use their original dataset-specific definitions.
+
+### Patch and edge errors
+
+![CERRA mean-patch and global RMSE comparison](assets/cerra_patch_rmse.png)
+
+![NSRDB global and edge RMSE comparison](assets/nsrdb_edge_rmse.png)
+
+For CERRA, the open marker is the mean of per-patch RMSE values and the filled marker is the global pixel RMSE. NSRDB plots global RMSE against Edge-RMSE, calculated over the dataset-wide top 10% of GT Sobel gradients.
 
 ### CERRA · 3,651 test patches
 
@@ -67,7 +83,7 @@ The tables compare models on the **same test split within each dataset**. RMSE, 
 | **HiT-SIR + FMB** | **37.1261** | **29.1860** | **0.8486** | **16.8442** |
 | FMB + ESCC (ours) | 37.1337 | 29.1842 | 0.8485 | 16.8496 |
 
-RMSE is computed over all test pixels; PSNR uses each dataset's fixed physical range; SSIM is averaged over test patches. The CSV also includes Edge-RMSE, Grad-MAE, GMSD, and HF-Error from the original Solar experiment summaries. Cross-dataset metric magnitudes reflect different data and ranges, so comparisons should be made within each dataset. The CERRA checkpoint was selected at iteration 75,000 and the NSRDB checkpoint at iteration 150,000.
+RMSE is computed over all test pixels; patch mean RMSE averages per-patch RMSE; PSNR uses each dataset's fixed physical range; SSIM is averaged over test patches. The CSV includes the additional Sobel and high-frequency metrics from the original Solar experiment summaries. CERRA's no-FRR `abl_FE` run and NSRDB's no-FRR `Full` run represent the same FMB + ESCC model. The CERRA checkpoint was selected at iteration 75,000 and the NSRDB checkpoint at iteration 150,000.
 
 ## Overview
 
@@ -107,7 +123,7 @@ python inference.py cerra --device cuda
 python inference.py nsrdb --device cuda
 ```
 
-`--data-root PATH` selects another dataset root containing `test/lq.npy`. `--limit N` processes the first N patches and `--output PATH` chooses the output file. Inference does not calculate evaluation metrics; the published comparison values are recorded in `results/comparison.csv`. Prediction arrays are not included in Git.
+`--data-root PATH` selects another dataset root containing `test/lq.npy`. `--limit N` processes the first N patches and `--output PATH` chooses the output file. Inference does not calculate evaluation metrics; the copied source result tables are under `results/`. Prediction arrays are not included in Git.
 
 To train from scratch using the complete local train and validation splits:
 
@@ -126,9 +142,9 @@ basicsr/              bundled BasicSR-based framework and required extensions
 configs/              CERRA and NSRDB training/test settings
 checkpoints/          selected EMA weights and SHA256 checksums
 data/sample/           Git-tracked NumPy input examples
-results/               CSV comparison of eight evaluation metrics
+results/               copied source CSV evaluation tables
 predictions/           local inference outputs (excluded from Git)
-assets/                qualitative comparison shown above
+assets/                qualitative and quantitative result figures
 prepare_data.py       assemble samples and local full-data copies
 inference.py          load checkpoints and save predicted GHI arrays
 train.py              training entry point

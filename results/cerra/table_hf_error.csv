@@ -1,0 +1,14 @@
+dataset,order,model,source_model,label,hf_error_wm2,hf_sigma,pixels,selection
+CERRA,1,bicubic,bicubic,bicubic,16.01611668464422,2.0,146040000,daytime samples where GT mean > 100 W/m2
+CERRA,2,bilinear,bilinear,bilinear,15.936735582449854,2.0,146040000,daytime samples where GT mean > 100 W/m2
+CERRA,3,EDSR,EDSR,EDSR,13.40212795937451,2.0,146040000,daytime samples where GT mean > 100 W/m2
+CERRA,4,RCAN,RCAN,RCAN,12.977077238249501,2.0,146040000,daytime samples where GT mean > 100 W/m2
+CERRA,5,SwinIR,SwinIR,SwinIR,12.518227822933902,2.0,146040000,daytime samples where GT mean > 100 W/m2
+CERRA,6,HAT,HAT,HAT,12.49660290188394,2.0,146040000,daytime samples where GT mean > 100 W/m2
+CERRA,7,ATD,ATD,ATD,12.441349145300945,2.0,146040000,daytime samples where GT mean > 100 W/m2
+CERRA,8,DRCT,DRCT,DRCT,14.23815205982768,2.0,146040000,daytime samples where GT mean > 100 W/m2
+CERRA,9,HiT_SIR,HiT_SIR,HiT-SR,12.522190268197642,2.0,146040000,daytime samples where GT mean > 100 W/m2
+CERRA,10,PFT,PFT,PFT,12.53177166300438,2.0,146040000,daytime samples where GT mean > 100 W/m2
+CERRA,11,abl_E,abl_E,ESCC only,12.576746351818258,2.0,146040000,daytime samples where GT mean > 100 W/m2
+CERRA,12,abl_F,abl_F,FMB only,12.404991202311246,2.0,146040000,daytime samples where GT mean > 100 W/m2
+CERRA,13,abl_FE,abl_FE,"Ours (FMB+ESCC, no FRR)",12.395566854448406,2.0,146040000,daytime samples where GT mean > 100 W/m2

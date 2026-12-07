@@ -1,0 +1,14 @@
+dataset,order,model,source_model,label,hf_error_wm2,hf_sigma,pixels,selection
+NSRDB,1,bicubic,bicubic,bicubic,28.716948067006467,2.0,400000000,all processed NSRDB samples
+NSRDB,2,bilinear,bilinear,bilinear,28.31874752774667,2.0,400000000,all processed NSRDB samples
+NSRDB,3,EDSR,EDSR,EDSR,27.613415871353176,2.0,400000000,all processed NSRDB samples
+NSRDB,4,RCAN,RCAN,RCAN,27.55894792531995,2.0,400000000,all processed NSRDB samples
+NSRDB,5,SwinIR,SwinIR,SwinIR,27.6139142473743,2.0,400000000,all processed NSRDB samples
+NSRDB,6,HAT,HAT,HAT,27.577495107849085,2.0,400000000,all processed NSRDB samples
+NSRDB,7,ATD,ATD,ATD,27.592225324973395,2.0,400000000,all processed NSRDB samples
+NSRDB,8,DRCT,DRCT,DRCT,27.65737779549271,2.0,400000000,all processed NSRDB samples
+NSRDB,9,HiT_SIR,HiT_SIR,HiT-SR,27.57541667156846,2.0,400000000,all processed NSRDB samples
+NSRDB,10,PFT,PFT,PFT,27.603779113979527,2.0,400000000,all processed NSRDB samples
+NSRDB,11,abl_E,abl_E,ESCC only,27.583675532318438,2.0,400000000,all processed NSRDB samples
+NSRDB,12,abl_F,abl_F,FMB only,27.544789382274,2.0,400000000,all processed NSRDB samples
+NSRDB,13,Full,Full,Ours,27.54876717338811,2.0,400000000,all processed NSRDB samples

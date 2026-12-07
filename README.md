@@ -65,7 +65,6 @@ For CERRA, the open marker is the mean of per-patch RMSE values and the filled m
 | DRCT | 19.7118 | 33.6709 | 0.9309 | 8.1663 |
 | HiT-SIR | 17.5132 | 34.6981 | 0.9453 | 7.2917 |
 | PFT | 17.5530 | 34.6784 | 0.9451 | 7.3029 |
-| HiT-SIR + FMB | 17.3463 | 34.7813 | 0.9461 | 7.2429 |
 | **FMB + ESCC (ours)** | **17.3276** | **34.7907** | **0.9462** | **7.2392** |
 
 ### NSRDB · 10,000 test patches
@@ -80,7 +79,6 @@ For CERRA, the open marker is the mean of per-patch RMSE values and the filled m
 | DRCT | 37.3681 | 29.1295 | 0.8465 | 17.0706 |
 | HiT-SIR | 37.1844 | 29.1723 | 0.8482 | 16.8790 |
 | PFT | 37.2382 | 29.1598 | 0.8478 | 16.8979 |
-| **HiT-SIR + FMB** | **37.1261** | **29.1860** | **0.8486** | **16.8442** |
 | FMB + ESCC (ours) | 37.1337 | 29.1842 | 0.8485 | 16.8496 |
 
 RMSE is computed over all test pixels; patch mean RMSE averages per-patch RMSE; PSNR uses each dataset's fixed physical range; SSIM is averaged over test patches. The CSV includes the additional Sobel and high-frequency metrics from the original Solar experiment summaries. CERRA's no-FRR `abl_FE` run and NSRDB's no-FRR `Full` run represent the same FMB + ESCC model. The CERRA checkpoint was selected at iteration 75,000 and the NSRDB checkpoint at iteration 150,000.

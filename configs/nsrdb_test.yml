@@ -1,0 +1,87 @@
+name: nsrdb_fmb_escc_test
+model_type: PhysicalSwinIRModel
+scale: 5
+num_gpu: 1
+manual_seed: 42
+datasets:
+  test_1:
+    name: test_Full_nsrdb4km_lr1e4_x5_150k_best_rmse_test
+    type: PhysicalNPYSRDataset
+    dataroot: data/full/nsrdb/test
+    normalization:
+      type: none
+network_g:
+  upscale: 5
+  in_chans: 1
+  out_chans: 1
+  img_size: 40
+  img_range: 1.0
+  depths:
+  - 6
+  - 6
+  - 6
+  - 6
+  embed_dim: 96
+  num_heads:
+  - 6
+  - 6
+  - 6
+  - 6
+  mlp_ratio: 2
+  resi_connection: 1conv
+  type: FMBESCCNet
+  base_win_size:
+  - 8
+  - 8
+  hier_win_ratios:
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  upsampler: fair_pixelshuffle5x
+  use_fmb: true
+  fmb_placement: addon
+  fmb_variant: light_v3
+  fmb_alpha: 0.5
+  fmb_ms_kernels:
+  - 3
+  fmb_cross: true
+  use_escc: true
+  escc_relu2_spatial: true
+path:
+  pretrain_network_g: checkpoints/nsrdb.pth
+  strict_load_g: true
+  resume_state: null
+  param_key_g: params_ema
+val:
+  val_freq: 15000
+  save_img: false
+  pbar: false
+  metrics:
+    psnr_norm:
+      type: calculate_psnr_norm
+      crop_border: 0
+      input_order: HWC
+      data_range: 1.0
+      better: higher
+    rmse_wm2:
+      type: calculate_rmse_physical
+      crop_border: 0
+      input_order: HWC
+      min_value: 0.0
+      max_value: 1069.00046
+      unit_scale: 1.0
+      better: lower
+    mae_wm2:
+      type: calculate_mae_physical
+      crop_border: 0
+      input_order: HWC
+      min_value: 0.0
+      max_value: 1069.00046
+      unit_scale: 1.0
+      better: lower
+dist_params:
+  backend: nccl
+  port: 29804

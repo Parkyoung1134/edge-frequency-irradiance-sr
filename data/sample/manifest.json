@@ -1,0 +1,41 @@
+{
+  "selection": "evenly spaced source indices",
+  "datasets": {
+    "cerra": {
+      "source_dataset": "data/processed/iberia_x5_raw_packed",
+      "scale_wm2": 951.2,
+      "splits": {
+        "train": {
+          "source_patches": 29067,
+          "sample_patches": 16
+        },
+        "val": {
+          "source_patches": 3684,
+          "sample_patches": 16
+        },
+        "test": {
+          "source_patches": 3651,
+          "sample_patches": 16
+        }
+      }
+    },
+    "nsrdb": {
+      "source_dataset": "data/processed/nsrdb4km_bicubic",
+      "scale_wm2": 1069.00046,
+      "splits": {
+        "train": {
+          "source_patches": 100000,
+          "sample_patches": 16
+        },
+        "val": {
+          "source_patches": 10000,
+          "sample_patches": 16
+        },
+        "test": {
+          "source_patches": 10000,
+          "sample_patches": 16
+        }
+      }
+    }
+  }
+}

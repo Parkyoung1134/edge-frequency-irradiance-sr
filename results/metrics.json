@@ -1,0 +1,30 @@
+{
+  "cerra": {
+    "source_run": "abl_FE",
+    "prediction_units": "W/m2",
+    "full_test": {
+      "patches": 3651,
+      "rmse_wm2": 17.327583777527906,
+      "mae_wm2": 7.23916830485579
+    },
+    "sample_test": {
+      "patches": 16,
+      "rmse_wm2": 13.91681814443369,
+      "mae_wm2": 5.672627045440674
+    }
+  },
+  "nsrdb": {
+    "source_run": "Full",
+    "prediction_units": "W/m2",
+    "full_test": {
+      "patches": 10000,
+      "rmse_wm2": 37.13369249005856,
+      "mae_wm2": 16.849628549754716
+    },
+    "sample_test": {
+      "patches": 16,
+      "rmse_wm2": 39.573288261655115,
+      "mae_wm2": 17.87433480834961
+    }
+  }
+}

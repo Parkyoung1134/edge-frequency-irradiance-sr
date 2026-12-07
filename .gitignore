@@ -1,8 +1,8 @@
 experiments/
 results/*.npy
 results/*_metrics.json
-!results/*_sample_sr_wm2.npy
 results/full/
+predictions/
 data/full/
 !data/sample/**/*.npy
 __pycache__/

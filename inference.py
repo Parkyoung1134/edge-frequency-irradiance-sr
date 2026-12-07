@@ -62,7 +62,7 @@ def main() -> None:
 
     default_name = (f"{args.dataset}_sample_inference_wm2.npy" if args.sample
                     else f"{args.dataset}_inference_wm2.npy")
-    output = args.output or ROOT / "results" / default_name
+    output = args.output or ROOT / "predictions" / default_name
     if not output.is_absolute():
         output = ROOT / output
     output.parent.mkdir(parents=True, exist_ok=True)

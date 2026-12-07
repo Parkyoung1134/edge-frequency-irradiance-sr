@@ -16,12 +16,10 @@ PROJECT = ROOT.parent
 DATASETS = {
     "cerra": {
         "source": PROJECT / "data/processed/iberia_x5_raw_packed",
-        "prediction": PROJECT / "results_cerra/predictions/abl_FE.npy",
         "scale_wm2": 951.2,
     },
     "nsrdb": {
         "source": PROJECT / "data/processed/nsrdb4km_bicubic",
-        "prediction": PROJECT / "results/nsrdb4km_lr1e4/sr_outputs/Full/sr_wm2.npy",
         "scale_wm2": 1069.00046,
     },
 }
@@ -55,7 +53,6 @@ def build_sample(name: str, spec: dict, count: int) -> dict:
     source = spec["source"]
     sample_root = ROOT / "data/sample" / name
     splits = {}
-    test_indices = None
     for split in ("train", "val", "test"):
         split_source = source / split
         arrays = {key: np.load(split_source / f"{key}.npy", mmap_mode="r")
@@ -70,15 +67,6 @@ def build_sample(name: str, spec: dict, count: int) -> dict:
             np.save(split_target / f"{key}.npy", np.asarray(array[indices]))
         np.save(split_target / "source_indices.npy", indices)
         splits[split] = {"source_patches": total, "sample_patches": len(indices)}
-        if split == "test":
-            test_indices = indices
-
-    prediction = np.load(spec["prediction"], mmap_mode="r")
-    if len(prediction) != splits["test"]["source_patches"]:
-        raise ValueError(f"{name} prediction does not match the test input length")
-    results = ROOT / "results"
-    results.mkdir(exist_ok=True)
-    np.save(results / f"{name}_sample_sr_wm2.npy", np.asarray(prediction[test_indices]))
     return splits
 
 
@@ -95,7 +83,6 @@ def main() -> None:
     for name, spec in DATASETS.items():
         if args.include_full:
             copy_full(spec["source"], ROOT / "data/full" / name)
-            copy_file(spec["prediction"], ROOT / "results/full" / f"{name}_sr_wm2.npy")
         splits = build_sample(name, spec, args.sample_count)
         sample_manifest["datasets"][name] = {
             "source_dataset": str(spec["source"].relative_to(PROJECT)),

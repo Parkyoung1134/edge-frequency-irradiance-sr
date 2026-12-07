@@ -8,27 +8,34 @@
 ![Scale](https://img.shields.io/badge/scale-%C3%975-334155?style=flat-square)
 ![Data](https://img.shields.io/badge/data-CERRA%20%7C%20NSRDB-2563EB?style=flat-square)
 
-**[Overview](#overview) · [Results](#results) · [Quick start](#quick-start) · [Data](#data) · [Repository layout](#repository-layout)**
+**[Qualitative results](#qualitative-results) · [Data](#data) · [Quantitative results](#quantitative-results) · [Quick start](#quick-start) · [Repository layout](#repository-layout)**
 
 </div>
+
+## Qualitative results
 
 ![Example reconstructions on CERRA and NSRDB](assets/qualitative_examples.png)
 
 *Examples from the included test samples. Each row uses one shared color scale in W/m². CERRA source index 486 and NSRDB source index 5999 were selected for spatial variation; these examples are not the basis of the reported full-test metrics.*
 
-## Overview
+## Data
 
-This repository contains the **FMB + ESCC** model and checkpoints used for ×5 solar irradiance super-resolution on CERRA and NSRDB. The model starts from [HiT-SIR](https://github.com/XiangZ-0/HiT-SR), replaces its spatial-channel correlation module with edge-aware correlation (ESCC), and adds a frequency mixing block (FMB) after each of the 24 transformer blocks. Reconstruction uses the shared ×5 PixelShuffle head. The architecture contains no FRR module.
+| | CERRA | NSRDB |
+| :-- | :-- | :-- |
+| Local full dataset | `data/full/cerra/` | `data/full/nsrdb/` |
+| Train / val / test patches | 29,067 / 3,684 / 3,651 | 100,000 / 10,000 / 10,000 |
+| Train / val / test years | 2011–2018 / 2019 / 2020 | 2020–2022 / 2023 / 2024 |
+| Physical scale | 951.2 W/m² | 1069.00046 W/m² |
 
-```text
-40 × 40 GHI  →  HiT-SIR blocks (ESCC + FMB)  →  ×5 PixelShuffle  →  200 × 200 GHI
-```
+Each split has paired `lq.npy` (`N × 1 × 40 × 40`), `gt.npy` (`N × 1 × 200 × 200`), and `time.npy` files. Values are clipped to the training p99.9 range and normalized to `[0, 1]`; low-resolution inputs were produced with OpenCV `INTER_CUBIC`.
 
-The completed CERRA run was called `abl_FE`; the corresponding NSRDB run was called `Full` in the original experiment logs. These are run identifiers for the same FMB + ESCC architecture.
+The **Git repository includes 16 evenly spaced NumPy input patches per split** and their original positions in `source_indices.npy`. Complete datasets (about 25 GB) are available in this local workspace under `data/full/` and are excluded from Git. The two checkpoints are included in Git. Inference predictions are written to the ignored `predictions/` directory.
 
-## Results
+Within the original Solar workspace, `python prepare_data.py --include-full` rebuilds the included input samples and copies the complete processed arrays into this directory. CERRA packing is recorded in `src/data_pipeline/07_pack_processed_npy.py`; NSRDB filtering and normalization are recorded in `src/data_pipeline_nsrdb4km/05_filter_split.py` in that workspace. The original preprocessing metadata is copied into `data/full/`.
 
-The tables compare models on the **same test split within each dataset**. RMSE and MAE are measured in W/m²; PSNR is in dB. The underlying values are saved in [`results/comparison.csv`](results/comparison.csv). Lower RMSE and MAE are better; higher PSNR and SSIM are better.
+## Quantitative results
+
+The tables compare models on the **same test split within each dataset**. RMSE, MAE, Edge-RMSE, Grad-MAE, and HF-Error are measured in W/m²; PSNR is in dB. SSIM and GMSD are unitless. The underlying eight metrics are saved in [`results/comparison.csv`](results/comparison.csv). Lower error values and GMSD are better; higher PSNR and SSIM are better.
 
 ### CERRA · 3,651 test patches
 
@@ -60,7 +67,17 @@ The tables compare models on the **same test split within each dataset**. RMSE a
 | **HiT-SIR + FMB** | **37.1261** | **29.1860** | **0.8486** | **16.8442** |
 | FMB + ESCC (ours) | 37.1337 | 29.1842 | 0.8485 | 16.8496 |
 
-RMSE is computed over all test pixels; PSNR uses each dataset's fixed physical range; SSIM is averaged over test patches. The tables use the original Solar experiment summaries: `results_cerra/metrics/table_all.csv` and `results_nsrdb/metrics/table_main.csv`. Cross-dataset metric magnitudes reflect different data and ranges, so comparisons should be made within each table. The CERRA checkpoint was selected at iteration 75,000 and the NSRDB checkpoint at iteration 150,000.
+RMSE is computed over all test pixels; PSNR uses each dataset's fixed physical range; SSIM is averaged over test patches. The CSV also includes Edge-RMSE, Grad-MAE, GMSD, and HF-Error from the original Solar experiment summaries. Cross-dataset metric magnitudes reflect different data and ranges, so comparisons should be made within each dataset. The CERRA checkpoint was selected at iteration 75,000 and the NSRDB checkpoint at iteration 150,000.
+
+## Overview
+
+This repository contains the **FMB + ESCC** model and checkpoints used for ×5 solar irradiance super-resolution on CERRA and NSRDB. The model starts from [HiT-SIR](https://github.com/XiangZ-0/HiT-SR), replaces its spatial-channel correlation module with edge-aware correlation (ESCC), and adds a frequency mixing block (FMB) after each of the 24 transformer blocks. Reconstruction uses the shared ×5 PixelShuffle head. The architecture contains no FRR module.
+
+```text
+40 × 40 GHI  →  HiT-SIR blocks (ESCC + FMB)  →  ×5 PixelShuffle  →  200 × 200 GHI
+```
+
+The completed CERRA run was called `abl_FE`; the corresponding NSRDB run was called `Full` in the original experiment logs. These are run identifiers for the same FMB + ESCC architecture.
 
 ## Quick start
 
@@ -83,14 +100,14 @@ python inference.py cerra --sample --device cpu
 python inference.py nsrdb --sample --device cpu
 ```
 
-These commands write predicted GHI arrays to `results/`. To run inference on the complete local test inputs, place their packed NumPy arrays under `data/full/` and run:
+These commands write predicted GHI arrays to `predictions/`. To run inference on the complete local test inputs, place their packed NumPy arrays under `data/full/` and run:
 
 ```bash
 python inference.py cerra --device cuda
 python inference.py nsrdb --device cuda
 ```
 
-`--data-root PATH` selects another dataset root containing `test/lq.npy`. `--limit N` processes the first N patches and `--output PATH` chooses the output file. Inference does not calculate evaluation metrics; the published comparison values are recorded in `results/comparison.csv`.
+`--data-root PATH` selects another dataset root containing `test/lq.npy`. `--limit N` processes the first N patches and `--output PATH` chooses the output file. Inference does not calculate evaluation metrics; the published comparison values are recorded in `results/comparison.csv`. Prediction arrays are not included in Git.
 
 To train from scratch using the complete local train and validation splits:
 
@@ -101,21 +118,6 @@ python train.py nsrdb
 
 Both training configurations use seed 42, batch size 8, L1 loss, Adam at `1e-4`, EMA 0.999, and 150,000 iterations. Fresh training may produce different values across GPU, CUDA, and library versions.
 
-## Data
-
-| | CERRA | NSRDB |
-| :-- | :-- | :-- |
-| Local full dataset | `data/full/cerra/` | `data/full/nsrdb/` |
-| Train / val / test patches | 29,067 / 3,684 / 3,651 | 100,000 / 10,000 / 10,000 |
-| Train / val / test years | 2011–2018 / 2019 / 2020 | 2020–2022 / 2023 / 2024 |
-| Physical scale | 951.2 W/m² | 1069.00046 W/m² |
-
-Each split has paired `lq.npy` (`N × 1 × 40 × 40`), `gt.npy` (`N × 1 × 200 × 200`), and `time.npy` files. Values are clipped to the training p99.9 range and normalized to `[0, 1]`; low-resolution inputs were produced with OpenCV `INTER_CUBIC`.
-
-The **Git repository includes 16 evenly spaced NumPy patches per split** and their original positions in `source_indices.npy`. Complete datasets (about 25 GB) and complete archived predictions (about 1.1 GB) are available in this local workspace under `data/full/` and `results/full/`, but are excluded from Git. The two checkpoints and the small sample predictions are included in Git.
-
-Within the original Solar workspace, `python prepare_data.py --include-full` rebuilds the included samples and copies the complete processed arrays and archived predictions into this directory. CERRA packing is recorded in `src/data_pipeline/07_pack_processed_npy.py`; NSRDB filtering and normalization are recorded in `src/data_pipeline_nsrdb4km/05_filter_split.py` in that workspace. The original preprocessing metadata is copied into `data/full/`.
-
 ## Repository layout
 
 ```text
@@ -124,7 +126,8 @@ basicsr/              bundled BasicSR-based framework and required extensions
 configs/              CERRA and NSRDB training/test settings
 checkpoints/          selected EMA weights and SHA256 checksums
 data/sample/           Git-tracked NumPy input examples
-results/               comparison table and Git-tracked sample predictions
+results/               CSV comparison of eight evaluation metrics
+predictions/           local inference outputs (excluded from Git)
 assets/                qualitative comparison shown above
 prepare_data.py       assemble samples and local full-data copies
 inference.py          load checkpoints and save predicted GHI arrays

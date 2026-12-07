@@ -8,7 +8,7 @@
 ![Scale](https://img.shields.io/badge/scale-%C3%975-334155?style=flat-square)
 ![Data](https://img.shields.io/badge/data-CERRA%20%7C%20NSRDB-2563EB?style=flat-square)
 
-**[Qualitative results](#qualitative-results) · [Data](#data) · [Results](#results) · [Quick start](#quick-start) · [Repository layout](#repository-layout)**
+**[Qualitative results](#qualitative-results) · [Data](#data) · [Quantitative results](#quantitative-results) · [Quick start](#quick-start) · [Repository layout](#repository-layout)**
 
 </div>
 
@@ -37,9 +37,43 @@ The **Git repository includes 16 evenly spaced NumPy input patches per split** a
 
 Within the original Solar workspace, `python prepare_data.py --include-full` rebuilds the included input samples and copies the complete processed arrays into this directory. CERRA packing is recorded in `src/data_pipeline/07_pack_processed_npy.py`; NSRDB filtering and normalization are recorded in `src/data_pipeline_nsrdb4km/05_filter_split.py` in that workspace. The original preprocessing metadata is copied into `data/full/`.
 
-## Results
+## Quantitative results
 
-The original quantitative result tables are provided as CSV files under [`results/`](results/).
+The tables compare all evaluated baselines and learned models on each dataset's test split. RMSE and MAE are in W/m²; PSNR is in dB. Higher PSNR and SSIM are better; lower RMSE and MAE are better. The original detailed result tables are also available as CSV files under [`results/`](results/).
+
+### CERRA · 3,651 test patches
+
+| Model | RMSE ↓ | PSNR ↑ | SSIM ↑ | MAE ↓ |
+| :-- | --: | --: | --: | --: |
+| Bicubic | 22.8526 | 32.3867 | 0.9140 | 9.7211 |
+| Bilinear | 22.5363 | 32.5078 | 0.9121 | 9.8225 |
+| EDSR | 18.6544 | 34.1498 | 0.9377 | 7.7845 |
+| RCAN | 18.1300 | 34.3975 | 0.9415 | 7.5478 |
+| SwinIR | 17.5037 | 34.7028 | 0.9450 | 7.2920 |
+| HAT | 17.4055 | 34.7517 | 0.9454 | 7.2878 |
+| ATD | 17.4124 | 34.7483 | 0.9457 | 7.2517 |
+| DRCT | 19.7118 | 33.6709 | 0.9309 | 8.1663 |
+| HiT-SR | 17.5132 | 34.6981 | 0.9453 | 7.2917 |
+| PFT | 17.5530 | 34.6784 | 0.9451 | 7.3029 |
+| **FMB + ESCC (ours)** | **17.3276** | **34.7907** | **0.9462** | **7.2392** |
+
+### NSRDB · 10,000 test patches
+
+| Model | RMSE ↓ | PSNR ↑ | SSIM ↑ | MAE ↓ |
+| :-- | --: | --: | --: | --: |
+| Bicubic | 39.8671 | 28.5673 | — | 19.0435 |
+| Bilinear | 38.3442 | 28.9056 | — | 18.4397 |
+| EDSR | 37.2504 | 29.1569 | 0.8474 | 16.9568 |
+| RCAN | 37.1558 | 29.1790 | 0.8485 | 16.8595 |
+| SwinIR | 37.2694 | 29.1525 | 0.8476 | 16.9294 |
+| HAT | 37.1727 | 29.1751 | 0.8482 | 16.8864 |
+| ATD | 37.2105 | 29.1663 | 0.8479 | 16.8976 |
+| DRCT | 37.3681 | 29.1295 | 0.8465 | 17.0706 |
+| HiT-SR | 37.1844 | 29.1723 | 0.8482 | 16.8790 |
+| PFT | 37.2382 | 29.1598 | 0.8478 | 16.8979 |
+| **FMB + ESCC (ours)** | **37.1337** | **29.1842** | **0.8485** | **16.8496** |
+
+SSIM is unavailable for the NSRDB interpolation baselines in the source results table. Ablation rows are excluded from these model comparisons.
 
 ## Overview
 
